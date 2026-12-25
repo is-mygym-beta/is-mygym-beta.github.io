@@ -1,4 +1,4 @@
-const C='mygym-beta-v1.064-beta.3-07e6ac2feb4b02ff';
+const C='mygym-beta-v1.064-beta.4-5eb7d3c6cec004e0';
 const FILES=['./','./index.html','./manifest.json','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>fetch(new Request(f,{cache:'reload'})).then(r=>r.ok?c.put(f,r):null)))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('mygym-beta-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
