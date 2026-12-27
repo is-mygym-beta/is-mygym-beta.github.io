@@ -1,6 +1,23 @@
-const C='mygym-beta-v1.064-beta.12-c5dae3c134c572fe';
+const C='mygym-beta-v1.064-beta.13-5598fa9218095ccb';
 const FILES=['./','./index.html','./manifest.json','./icon-180.png','./icon-192.png','./icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>fetch(new Request(f,{cache:'reload'})).then(r=>r.ok?c.put(f,r):null)))).then(()=>self.skipWaiting()))});
+const release=C.match(/v[0-9.]+-beta[.]([0-9]+)/)?.[0];
+function valid(html){
+  if(!html.includes('<!--bid:')||!html.includes('<!--ver:'))return false;
+  if(!release)return true;
+  const version=html.match(/<!--ver:(v[0-9.]+-beta[.][0-9]+)-->/)?.[1];
+  return version&&version.localeCompare(release,'en',{numeric:true})>=0;
+}
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+  const c=await caches.open(C);
+  const res=await fetch('./index.html?v='+encodeURIComponent(C),{cache:'no-store'});
+  if(!res.ok||!valid(await res.clone().text()))throw Error('Missing release');
+  await c.put('./index.html',res);
+  await Promise.allSettled(FILES.slice(2).map(async f=>{
+    const asset=await fetch(f,{cache:'reload'});
+    if(asset.ok)await c.put(f,asset);
+  }));
+  await self.skipWaiting();
+})()));
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('mygym-beta-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin||u.pathname.endsWith('tasas.json')||u.pathname.indexOf('/gen/')>=0)return;
@@ -21,13 +38,13 @@ self.addEventListener('fetch',e=>{
       const res=await fetch(url,{cache:'no-store'});
       if(!res.ok)throw Error('HTTP '+res.status);
       const html=await res.clone().text();
-      if(!html.includes('<!--ver:')||!html.includes('<!--bid:'))throw Error('Invalid build');
+      if(!valid(html))throw Error('Invalid build');
       const c=await cache;
       await c.put('./index.html',res.clone()).catch(()=>{});
       return res;
     })();
     e.waitUntil(net.catch(()=>{}));
-    e.respondWith(manual?net:Promise.race([net,new Promise((_,reject)=>setTimeout(reject,4000))])
+    e.respondWith(manual?net:Promise.race([net,new Promise((_,reject)=>setTimeout(reject,build?90000:4000))])
       .catch(async()=>await saved||net));
     return;
   }
