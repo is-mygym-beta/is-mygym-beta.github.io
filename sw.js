@@ -1,4 +1,4 @@
-const C='mygym-beta-v1.064-beta.15-e57aebe3cccaa836';
+const C='mygym-beta-v1.064-beta.16-a6432bfe51752dc1';
 const FILES=['./','./index.html','./manifest.json','./icon-180.png','./icon-192.png','./icon-512.png'];
 const release=C.match(/v[0-9.]+-beta[.]([0-9]+)/)?.[0];
 function valid(html){
