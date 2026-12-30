@@ -1,4 +1,4 @@
-const C='mygym-beta-v1.064-beta.52-2a7907995f224196';
+const C='mygym-beta-v1.064-beta.53-71ccb9f4b211af5d';
 const FILES=['./','./index.html','./manifest.json','./icon-180.png','./icon-192.png','./icon-512.png'];
 const release=C.match(/v[0-9.]+-beta[.]([0-9]+)/)?.[0];
 function valid(html){
@@ -51,5 +51,5 @@ self.addEventListener('fetch',e=>{
   e.respondWith(caches.match(r,{ignoreSearch:true}).then(x=>x||fetch(r).catch(()=>caches.match('./index.html'))));
 });
 
-// mygym-release v1.064-beta.52 mya5zbiu
-// beta-publisher 5yz5LgyCCKMS_yCTjlmOFahmxhyX-IlO9L7cBNUgbN8
+// mygym-release v1.064-beta.53 mya79fdc
+// beta-publisher tfQJSN3c06b9c3W75Hk08NMb2YMq3AECl9pOoCn3tLo
